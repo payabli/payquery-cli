@@ -129,7 +129,7 @@ fn parse_args(args: &[String]) -> (&str, bool) {
 
 fn get_base_url(environment: &str) -> &'static str {
     match environment {
-        "production" => "https://api-payabli.com",
+        "production" => "https://api.payabli.com",
         "qa" => "https://api-qa.payabli.com",
         _ => "https://api-sandbox.payabli.com",
     }
@@ -208,5 +208,24 @@ fn process_output(result: Result<String, String>) {
     match result {
         Ok(output) => println!("{}", output),
         Err(e) => eprintln!("Error processing output: {}", e),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::get_base_url;
+
+    // The API token is sent to this host, so each environment must map to
+    // its documented Payabli API host.
+    #[test]
+    fn base_url_maps_each_environment_to_its_documented_host() {
+        assert_eq!(get_base_url("production"), "https://api.payabli.com");
+        assert_eq!(get_base_url("qa"), "https://api-qa.payabli.com");
+        assert_eq!(get_base_url("sandbox"), "https://api-sandbox.payabli.com");
+    }
+
+    #[test]
+    fn base_url_defaults_to_sandbox() {
+        assert_eq!(get_base_url("unknown"), "https://api-sandbox.payabli.com");
     }
 }
